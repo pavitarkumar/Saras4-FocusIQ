@@ -26,9 +26,13 @@ if os.getenv("FIREBASE_AUTH_EMULATOR_HOST"):
         raise RuntimeError("Auth emulator is only for local demo projects.")
     firebase_admin.initialize_app(options={"projectId": project})
 else:
-    info = json.loads(
-        base64.b64decode(os.environ["FIREBASE_SERVICE_ACCOUNT_B64"].strip())
-    )
+    raw_sa = os.environ["FIREBASE_SERVICE_ACCOUNT_B64"].strip()
+    if raw_sa.startswith("{"):
+        info = json.loads(raw_sa)
+    else:
+        b64 = "".join(raw_sa.split())
+        b64 += "=" * (-len(b64) % 4)
+        info = json.loads(base64.b64decode(b64))
     if "private_key" in info and isinstance(info["private_key"], str):
         info["private_key"] = info["private_key"].replace("\\n", "\n")
     if info.get("project_id") != project:
