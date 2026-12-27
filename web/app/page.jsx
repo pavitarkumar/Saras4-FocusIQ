@@ -25,9 +25,7 @@ import {
   CartesianGrid,
 } from "recharts";
 
-const base = (
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"
-).replace(/\/$/, "");
+const base = process.env.NEXT_PUBLIC_API_URL;
 const pages = ["Dashboard", "Predictor", "AI Coach"];
 const labels = {
   previous_marks: "Previous marks",
@@ -262,7 +260,7 @@ function Workspace({ user }) {
     [date, setDate] = useState("");
   async function api(path, body, method = body ? "POST" : "GET", retried = false) {
     const token = await user.getIdToken(retried);
-    const r = await fetch(base + path, {
+    const r = await fetch("/api" + path, {
       method,
       headers: {
         Authorization: "Bearer " + token,
